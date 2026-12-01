@@ -66,7 +66,7 @@ export function useSeatBooking() {
   }, []);
 
   const session = useMemo(() => event?.sessions.find(s => s.id === showId) || null, [event, showId]);
-  const bookingOpen = Boolean(event && seatData?.bookingOpen);
+  const bookingOpen = Boolean(event?.bookingOpen);
   const price = event?.ticketPrice || 0;
 
   const stateOf = useCallback(

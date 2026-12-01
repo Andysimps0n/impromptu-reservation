@@ -93,14 +93,18 @@ export async function getEvent() {
   };
 }
 
-/** GET /api/seats?show=:id → { seats: { B01: 'sold' | 'held' | 'reserved' }, bookingOpen } */
+/**
+ * GET /api/seats?show=:id → { B01: 'sold' | 'held' } (taken seats only; {} when none).
+ * The server doesn't send the staff row or bookingOpen: the staff row is added here
+ * (the layout is known in lib/seats.js) and bookingOpen comes from getEvent().
+ */
 export async function getSeats(showId) {
-  await wait();
-  const db = getDb();
-  expireHolds(db);
-  const session = db.sessions.find(s => s.id === showId);
-  const event = session && db.events.find(e => e.id === session.eventId);
-  return { seats: takenSeats(db, showId), bookingOpen: Boolean(event?.bookingOpen && event.status === 'published') };
+  const res = await fetch(`${API_URL}/api/seats?show=${encodeURIComponent(showId)}`);
+  if (!res.ok) throw new Error(`서버가 ${res.status} 응답을 보냈어요`);
+  const taken = await res.json();
+  const seats = { ...taken };
+  for (let i = 1; i <= seatCount(STAFF_ROW); i += 1) seats[`${STAFF_ROW}${String(i).padStart(2, '0')}`] = 'reserved';
+  return { seats };
 }
 
 /** POST /api/bookings → { id, code, showId, seats, amount, status } */
