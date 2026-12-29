@@ -556,6 +556,7 @@ a.listRow {
 
 /* ---------- Step indicator (progress stepper) ---------- */
 .stepper {
+  isolation: isolate;
   display: flex;
   margin: 0;
   padding: 0;
@@ -576,7 +577,7 @@ a.listRow {
 .step::before {
   content: '';
   position: absolute;
-  top: 13px;
+  top: 12px;
   right: 50%;
   width: 100%;
   height: 2px;
@@ -587,6 +588,7 @@ a.listRow {
 }
 .node {
   position: relative;
+  z-index: 1; /* above the next step's connector line */
   display: grid;
   place-items: center;
   width: 26px;
