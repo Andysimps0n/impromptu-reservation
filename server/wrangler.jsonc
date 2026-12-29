@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "impromptu-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true }
+  // Secrets are never written here: SUPABASE_URL, SUPABASE_SECRET_KEY and WEB_ORIGIN
+  // are set with `npx wrangler secret put <NAME>`.
+}
