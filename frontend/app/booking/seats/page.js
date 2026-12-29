@@ -103,7 +103,7 @@ export default function SeatsFlow() {
           </p>
         </section>
         <BottomCTA>
-          <Button size="xl" full onClick={() => router.push(`/v2/booking/lookup?code=${encodeURIComponent(done.booking.code)}`)}>
+          <Button size="xl" full onClick={() => router.push(`/booking/lookup?code=${encodeURIComponent(done.booking.code)}`)}>
             예약 정보 보기
           </Button>
         </BottomCTA>
@@ -118,7 +118,7 @@ export default function SeatsFlow() {
     <div className={s.withCta}>
       <TopBar
         title="좌석 예매"
-        back="/v2"
+        back="/"
         right={
           <IconButton label="좌석 현황 새로고침" spinning={b.refreshing} disabled={!b.sessionId || b.refreshing} onClick={b.reloadSeats}>
             <RefreshIcon size={22} />

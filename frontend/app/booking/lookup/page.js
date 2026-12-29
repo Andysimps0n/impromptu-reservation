@@ -14,7 +14,7 @@ function Lookup() {
   const b = l.booking;
   return (
     <div className={s.withCta}>
-      <TopBar title="예약 조회" back="/v2">
+      <TopBar title="예약 조회" back="/">
         <BookingTabs />
       </TopBar>
 

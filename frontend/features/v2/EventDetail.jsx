@@ -28,7 +28,7 @@ export function EventDetail() {
   const router = useRouter();
   const admin = useAdmin();
   const d = useEventDetail(decodeURIComponent(eventId));
-  const { openEditor, openDelete, dialogs } = useEventDialogs({ onDeleted: () => router.push('/v2/admin') });
+  const { openEditor, openDelete, dialogs } = useEventDialogs({ onDeleted: () => router.push('/admin') });
   const [tab, setTab] = useState('overview');
   const [filters, setFilters] = useState([]);
   const [query, setQuery] = useState('');
@@ -39,7 +39,7 @@ export function EventDetail() {
   if (!event)
     return (
       <>
-        <TopBar title="공연 관리" back="/v2/admin" />
+        <TopBar title="공연 관리" back="/admin" />
         <p className={s.empty}>공연을 찾지 못했어요.</p>
       </>
     );
@@ -68,7 +68,7 @@ export function EventDetail() {
     <>
       <TopBar
         title={event.title}
-        back="/v2/admin"
+        back="/admin"
         right={
           <IconButton label="입장 QR 스캔" onClick={() => setTab('checkin')}>
             <CameraIcon />

@@ -1,104 +1,73 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Badge, Button, ListRow, Toast, useToast } from '@/components/ui';
-import { getServerHealth, resetMockData } from '@/lib/api';
+import Image from 'next/image';
+import { Badge, BottomCTA, Button, ListRow, Loader } from '@/components/ui';
+import { Footer, TopBar } from '@/features/v2/Chrome';
+import { getEvent } from '@/lib/api';
+import { OPEN_CHAT_URL } from '@/lib/content';
+import { withoutYear, won } from '@/lib/format';
+import s from '@/features/v2/v2.module.css';
 
-// Development landing page: jump to the screens and reset the mock test data. Remove before launch.
-const VERSIONS = [
-  {
-    key: 'v2',
-    title: '예매 사이트',
-    body: '모바일 우선 한 줄 구성이에요. 좌석 선택부터 예매 완료까지 단계별 화면으로 이어져요.',
-  },
-];
-
-// Shows whether the Express server answers GET /health (M5). State changes only inside promise callbacks.
-function ServerStatus() {
-  const [state, setState] = useState({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+export default function HomePage() {
+  const [event, setEvent] = useState(undefined);
   useEffect(() => {
-    let cancelled = false;
-    getServerHealth().then(
-      data => !cancelled && setState({ status: 'ok', data }),
-      error => !cancelled && setState({ status: 'error', message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [attempt]);
+    getEvent()
+      .then(setEvent)
+      .catch(() => setEvent(null));
+  }, []);
 
-  const retry = () => {
-    setState({ status: 'loading' });
-    setAttempt(n => n + 1);
-  };
-  const tone = state.status === 'ok' ? 'green' : state.status === 'error' ? 'red' : 'grey';
-  const label = state.status === 'ok' ? '연결됨' : state.status === 'error' ? '연결 안 됨' : '확인 중';
-  const sub =
-    state.status === 'ok'
-      ? JSON.stringify(state.data)
-      : state.status === 'error'
-        ? `${state.message} · 서버가 켜져 있고 허용된 주소인지 확인해 주세요`
-        : '서버에 물어보는 중이에요';
   return (
-    <section style={{ display: 'grid', gap: 4 }}>
-      <h2 style={{ fontSize: 17, fontWeight: 700 }}>서버 연결</h2>
-      <ListRow title="Express /health" sub={sub} right={<Badge tone={tone}>{label}</Badge>} />
-      {state.status === 'error' && (
-        <Button variant="secondary" size="m" style={{ marginTop: 12, justifySelf: 'start' }} onClick={retry}>
-          다시 확인하기
-        </Button>
-      )}
-    </section>
-  );
-}
-
-export default function VersionPicker() {
-  const [toast, notify] = useToast();
-  const [busy, setBusy] = useState(false);
-  return (
-    <main style={{ maxWidth: 560, margin: '0 auto', padding: '48px 24px 64px', display: 'grid', gap: 32 }}>
-      <header style={{ display: 'grid', gap: 8 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>예매 사이트 시안</h1>
-        <p style={{ color: 'var(--fg-secondary)' }}>
-          데이터는 브라우저에 저장되는 테스트용이에요.
-        </p>
-      </header>
-
-      <ServerStatus />
-
-      {VERSIONS.map(v => (
-        <section key={v.key} style={{ display: 'grid', gap: 4, padding: 24, borderRadius: 24, background: 'var(--grey-100)' }}>
-          <h2 style={{ fontSize: 20, fontWeight: 700 }}>{v.title}</h2>
-          <p style={{ color: 'var(--fg-secondary)', marginBottom: 8 }}>{v.body}</p>
-          <ListRow title="첫 화면" href={`/${v.key}`} arrow />
-          <ListRow title="좌석 선택" href={`/${v.key}/booking/seats`} arrow />
-          <ListRow title="예약 조회" href={`/${v.key}/booking/lookup`} arrow />
-          <ListRow title="입장 티켓 링크" sub="홍길동 · E05, E06" href={`/${v.key}/ticket#t=demoTicket000001`} arrow />
-          <ListRow title="운영자 화면" href={`/${v.key}/admin`} arrow />
-        </section>
-      ))}
-
-      <section style={{ display: 'grid', gap: 4 }}>
-        <h2 style={{ fontSize: 17, fontWeight: 700 }}>테스트용 예약</h2>
-        <ListRow title="든든919" sub="010-1234-5678 · 입금 확인, QR 티켓 있음" />
-        <ListRow title="장기려402호" sub="010-9876-5432 · 입금 대기 (만들고 30분 뒤 만료)" />
-        <Button
-          variant="secondary"
-          size="m"
-          loading={busy}
-          style={{ marginTop: 12, justifySelf: 'start' }}
-          onClick={async () => {
-            setBusy(true);
-            await resetMockData();
-            setBusy(false);
-            notify('테스트 데이터를 처음 상태로 되돌렸어요');
-          }}
-        >
-          테스트 데이터 초기화하기
-        </Button>
+    <div className={s.withCta}>
+      <TopBar />
+      <section className={s.section} style={{ paddingTop: 8 }}>
+        <Image className={s.poster} src="/poster.jpg" alt="How'd you feel? 26-2학기 정기공연 포스터" width={813} height={1631} priority />
+        <div className={s.heroText}>
+          <p className={s.eyebrow}>26-2학기 정기공연</p>
+          <h1 className={s.h1}>{event?.subtitle || 'How’d you feel?'}</h1>
+          <p className={s.body}>{event?.description || '그날 밤, 우리가 느낀 모든 감정을 무대 위로. 당신은 어떻게 느꼈나요?'}</p>
+        </div>
       </section>
-      <Toast toast={toast} />
-    </main>
+
+      <div className={s.divider} />
+      <section className={s.section}>
+        <h2 className={s.h2}>공연 정보</h2>
+        {event === undefined ? (
+          <Loader />
+        ) : event ? (
+          <div className={s.rows}>
+            <ListRow title="장소" right={event.venue} />
+            <ListRow title="가격" right={<span className="num">1석 {won(event.ticketPrice)}</span>} />
+            {event.sessions.map(session => (
+              <ListRow
+                key={session.id}
+                title={`${session.sortOrder}공`}
+                sub={`${withoutYear(session.dateLabel)} ${session.timeLabel}`}
+                right={<Badge tone={event.bookingOpen ? 'blue' : 'grey'}>{event.bookingOpen ? '예매 중' : '예매 전'}</Badge>}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className={s.body}>지금 공개된 공연이 없어요. 새 공연 일정이 올라오면 예매할 수 있어요.</p>
+        )}
+      </section>
+
+      <div className={s.divider} />
+      <section className={s.section}>
+        <h2 className={s.h2}>예매 전에 확인해 주세요</h2>
+        <div className={s.rows}>
+          <ListRow title="예매 안내와 자주 묻는 질문" href="/booking/guide" arrow />
+          <ListRow title="내 예약 조회" sub="예약 상태와 입장 QR을 볼 수 있어요" href="/booking/lookup" arrow />
+          <ListRow title="카카오톡으로 문의하기" href={OPEN_CHAT_URL} arrow />
+        </div>
+      </section>
+      <Footer />
+
+      <BottomCTA>
+        <Button size="xl" full href="/booking/seats">
+          좌석 예매하기
+        </Button>
+      </BottomCTA>
+    </div>
   );
 }

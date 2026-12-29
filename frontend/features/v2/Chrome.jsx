@@ -21,7 +21,7 @@ export function TopBar({ title, back, right, children }) {
             <BackIcon />
           </IconButton>
         ) : (
-          <Link href="/v2" className={s.brand}>
+          <Link href="/" className={s.brand}>
             <Image src="/logo.png" alt="" width={28} height={28} />
             {!title && SITE_NAME}
           </Link>
@@ -36,9 +36,9 @@ export function TopBar({ title, back, right, children }) {
 }
 
 const BOOKING_TABS = [
-  { href: '/v2/booking/seats', label: '좌석 예매' },
-  { href: '/v2/booking/guide', label: '예매 안내' },
-  { href: '/v2/booking/lookup', label: '예약 조회' },
+  { href: '/booking/seats', label: '좌석 예매' },
+  { href: '/booking/guide', label: '예매 안내' },
+  { href: '/booking/lookup', label: '예약 조회' },
 ];
 
 /** Link tabs for the audience booking area. */
@@ -77,7 +77,7 @@ export function Footer() {
         <button type="button" onClick={() => setPrivacy(true)}>
           개인정보 처리방침
         </button>
-        <Link href="/v2/admin">운영자 로그인</Link>
+        <Link href="/admin">운영자 로그인</Link>
         <a href={OPEN_CHAT_URL} target="_blank" rel="noopener noreferrer">
           카카오톡 문의
         </a>

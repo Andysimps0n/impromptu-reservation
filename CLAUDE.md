@@ -30,7 +30,7 @@ Monorepo, two independent npm projects (no workspaces):
 
 ### web/ architecture
 
-The UI is the `/v2/...` layout (the user chose it and deleted the old v1 on 2026-11-16): mobile-first single column, top bar + tabs, bottom CTA, seats → form → done step flow, tabbed admin. `/` is a dev page with links and a mock-data reset button (remove before launch).
+The UI is the former "v2" layout (the user chose it and deleted the old v1 on 2026-11-16; pages moved from `/v2/...` to `/` on 2026-12-29, old links redirect): mobile-first single column, top bar + tabs, bottom CTA, seats → form → done step flow, tabbed admin.
 
 - Pages: home, `booking/seats|guide|lookup`, `ticket#t=TOKEN`, `admin`, `admin/events/[eventId]`.
 
@@ -48,7 +48,7 @@ Design rules (Toss Design System, tokens in `app/globals.css`): one blue accent 
 
 ## Commands
 
-- `cd web && npm run dev` — Next.js dev server (open `/` to pick a version)
+- `cd web && npm run dev` — Next.js dev server
 - `cd web && npm run build` / `npx eslint .` (`npm run lint`)
 - `cd server && node <entry file>` — Express (no entry file yet)
 

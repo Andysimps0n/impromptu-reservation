@@ -11,7 +11,7 @@ export default function GuidePage() {
   const [toast, notify] = useToast();
   return (
     <>
-      <TopBar title="예매 안내" back="/v2">
+      <TopBar title="예매 안내" back="/">
         <BookingTabs />
       </TopBar>
       <section className={`${s.section} ${s.stack}`} style={{ gap: 8 }}>

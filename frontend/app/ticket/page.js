@@ -33,7 +33,7 @@ export default function TicketPage() {
           <p className={s.caption}>예약이 취소됐거나 링크에 문제가 있다면 공연 계정으로 문의해 주세요.</p>
         </section>
         <BottomCTA>
-          <Button size="xl" full href="/v2/booking/lookup">
+          <Button size="xl" full href="/booking/lookup">
             예약 조회하기
           </Button>
         </BottomCTA>

@@ -26,7 +26,7 @@ export function EventList() {
       <div style={{ position: 'relative' }}>
         <TopBar
           title="공연 관리"
-          back="/v2"
+          back="/"
           right={
             <IconButton label="계정 메뉴" aria-expanded={menu} onClick={() => setMenu(v => !v)}>
               <MoreIcon />
@@ -64,7 +64,7 @@ export function EventList() {
               {events.map(event => (
                 <ListRow
                   key={event.id}
-                  href={`/v2/admin/events/${encodeURIComponent(event.id)}`}
+                  href={`/admin/events/${encodeURIComponent(event.id)}`}
                   title={event.title}
                   sub={`${event.sessions.map(x => `${x.sortOrder}공 ${overviewWhen(x)}`).join(' · ') || '회차 없음'} · ${won(event.ticketPrice)} · 예약 ${event.bookingCount}건`}
                   right={<Badge tone={event.status === 'published' ? 'blue' : 'grey'}>{EVENT_STATUS_LABEL[event.status]}</Badge>}
