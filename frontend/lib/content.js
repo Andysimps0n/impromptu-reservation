@@ -11,8 +11,8 @@ export const ACCOUNT_BANK = '카카오뱅크';
 // Fill in at the real launch.
 export const ACCOUNT_NUMBER = '';
 export const OPEN_CHAT_URL = 'https://open.kakao.com/o/sMDbKDUi';
-export const INSTAGRAM_URL = 'https://instagram.com/impromptu__2am';
-export const INSTAGRAM_HANDLE = '@impromptu__2am';
+export const INSTAGRAM_URL = 'https://instagram.com/impromptu_2';
+export const INSTAGRAM_HANDLE = '@impromptu_2';
 export const HOLD_MINUTES = 30;
 
 export const FAQ_ITEMS = [

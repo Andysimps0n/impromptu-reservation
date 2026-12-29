@@ -1,4 +1,4 @@
-import { INSTAGRAM_URL } from '@/lib/content';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/content';
 import s from './shared.module.css';
 
 // Legal text copied from the original site. Update the processor list (Cloudflare → Supabase,
@@ -157,13 +157,13 @@ export function PrivacyPolicy() {
       <p>
         운영 주체: 즉흥적 새벽 두시
         <br />
-        개인정보 보호 담당자: 우은혜
+        개인정보 보호 담당자: 홍길동
         <br />
-        연락처: <a href="tel:01077608665">010-7760-8665</a>
+        연락처: <a href="tel:01000001234">010-0000-1234</a>
         <br />
         예매 문의 Instagram:{' '}
         <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-          @impromptu__2am
+          {INSTAGRAM_HANDLE}
         </a>
       </p>
 

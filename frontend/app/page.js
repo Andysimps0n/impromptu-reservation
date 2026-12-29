@@ -20,8 +20,8 @@ export default function HomePage() {
   return (
     <div className={s.withCta}>
       <TopBar />
-      <section className={s.section} style={{ paddingTop: 8 }}>
-        <Image className={s.poster} src="/poster.jpg" alt="How'd you feel? 26-2학기 정기공연 포스터" width={813} height={1631} priority />
+      <Image className={s.poster} src="/poster.jpg" alt="How'd you feel? 26-2학기 정기공연 포스터" width={813} height={1631} priority />
+      <section className={s.section}>
         <div className={s.heroText}>
           <p className={s.eyebrow}>26-2학기 정기공연</p>
           <h1 className={s.h1}>{event?.subtitle || 'How’d you feel?'}</h1>
