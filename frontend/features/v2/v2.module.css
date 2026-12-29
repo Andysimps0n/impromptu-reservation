@@ -20,9 +20,24 @@
 }
 
 /* ---------- Top bar (56) + tabs ---------- */
-.top {
+.demo {
+  --demo-banner-height: 36px;
+}
+.demoBanner {
   position: sticky;
   top: 0;
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  height: var(--demo-banner-height);
+  background: var(--wash-orange);
+  color: var(--grey-900);
+  font-size: 13px;
+  font-weight: 600;
+}
+.top {
+  position: sticky;
+  top: var(--demo-banner-height, 0px);
   z-index: 10;
   background: var(--white);
 }

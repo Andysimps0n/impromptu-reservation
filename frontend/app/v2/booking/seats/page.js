@@ -120,7 +120,7 @@ export default function SeatsFlow() {
         title="좌석 예매"
         back="/v2"
         right={
-          <IconButton label="좌석 현황 새로고침" spinning={b.refreshing} disabled={!b.showId || b.refreshing} onClick={b.reloadSeats}>
+          <IconButton label="좌석 현황 새로고침" spinning={b.refreshing} disabled={!b.sessionId || b.refreshing} onClick={b.reloadSeats}>
             <RefreshIcon size={22} />
           </IconButton>
         }
@@ -135,7 +135,7 @@ export default function SeatsFlow() {
           {sessions.length > 0 && (
             <SegmentedControl
               label="공연 회차"
-              value={b.showId}
+              value={b.sessionId}
               onChange={b.chooseSession}
               options={sessions.map(x => ({ value: x.id, label: `${x.sortOrder}공`, sub: compactWhen(x) }))}
             />

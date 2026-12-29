@@ -14,7 +14,7 @@ export function useSeatBooking() {
   const [event, setEvent] = useState(undefined); // undefined = loading, null = none published
   const [eventError, setEventError] = useState('');
   const [eventKey, setEventKey] = useState(0);
-  const [showId, setShowId] = useState('');
+  const [sessionId, setSessionId] = useState('');
   const [seatData, setSeatData] = useState(null);
   const [seatError, setSeatError] = useState('');
   const [seatKey, setSeatKey] = useState(0);
@@ -29,7 +29,7 @@ export function useSeatBooking() {
         if (cancelled) return;
         setEventError('');
         setEvent(next);
-        setShowId(current => (next?.sessions.some(s => s.id === current) ? current : next?.sessions[0]?.id || ''));
+        setSessionId(current => (next?.sessions.some(s => s.id === current) ? current : next?.sessions[0]?.id || ''));
       })
       .catch(problem => {
         if (cancelled) return;
@@ -43,9 +43,9 @@ export function useSeatBooking() {
 
   // Load seat states for the chosen session (again when seatKey changes).
   useEffect(() => {
-    if (!showId) return undefined;
+    if (!sessionId) return undefined;
     let cancelled = false;
-    getSeats(showId)
+    getSeats(sessionId)
       .then(data => {
         if (cancelled) return;
         setSeatError('');
@@ -58,14 +58,14 @@ export function useSeatBooking() {
     return () => {
       cancelled = true;
     };
-  }, [showId, seatKey]);
+  }, [sessionId, seatKey]);
 
   const reloadSeats = useCallback(() => {
     setRefreshing(true);
     setSeatKey(k => k + 1);
   }, []);
 
-  const session = useMemo(() => event?.sessions.find(s => s.id === showId) || null, [event, showId]);
+  const session = useMemo(() => event?.sessions.find(s => s.id === sessionId) || null, [event, sessionId]);
   const bookingOpen = Boolean(event?.bookingOpen);
   const price = event?.ticketPrice || 0;
 
@@ -88,19 +88,19 @@ export function useSeatBooking() {
   );
 
   const chooseSession = useCallback(id => {
-    setShowId(id);
+    setSessionId(id);
     setSeatData(null);
     setSelected([]);
   }, []);
 
   const submit = useCallback(
     async form => {
-      const booking = await createBooking({ showId, seats: selected, ...form });
+      const booking = await createBooking({ sessionId, seats: selected, ...form });
       setSelected([]);
       reloadSeats();
       return { booking, session };
     },
-    [showId, selected, reloadSeats, session]
+    [sessionId, selected, reloadSeats, session]
   );
 
   return {
@@ -109,7 +109,7 @@ export function useSeatBooking() {
     event,
     eventError,
     session,
-    showId,
+    sessionId,
     chooseSession,
     seatData,
     seatError,

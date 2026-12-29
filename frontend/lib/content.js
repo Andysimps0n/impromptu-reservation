@@ -1,9 +1,15 @@
 // Fixed site content shared by both versions.
 
+// Demo mode: bookings are mock data, so show the "don't pay" banner and block search indexing.
+// Set to false only when real bookings work.
+export const IS_DEMO = true;
+
 export const SITE_NAME = '즉흥적 새벽 두 시';
 export const SITE_NAME_EN = 'IMPROMPTU__2AM';
 export const ACCOUNT_BANK = '카카오뱅크';
-export const ACCOUNT_NUMBER = '3333376900284';
+// Empty while the site is a demo, so nobody sends money. AccountBox and the FAQ handle the empty value.
+// Fill in at the real launch.
+export const ACCOUNT_NUMBER = '';
 export const OPEN_CHAT_URL = 'https://open.kakao.com/o/sMDbKDUi';
 export const INSTAGRAM_URL = 'https://instagram.com/impromptu__2am';
 export const INSTAGRAM_HANDLE = '@impromptu__2am';
@@ -20,7 +26,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: '입금할 때 무엇을 적어야 하나요?',
-    a: '카카오뱅크 3333376900284로 입금해 주세요. 입금 메모에 예약 코드와 예매자 이름을 적어 주세요. 다른 분이 대신 입금해도 괜찮아요. 예매할 때 입금자명을 따로 입력할 수 있어요.',
+    a: '예매할 때 안내하는 계좌로 입금해 주세요. 입금 메모에 예약 코드와 예매자 이름을 적어 주세요. 다른 분이 대신 입금해도 괜찮아요. 예매할 때 입금자명을 따로 입력할 수 있어요.',
   },
   {
     q: '입장권(QR)은 어떻게 받나요?',

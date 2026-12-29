@@ -3,12 +3,12 @@ import { getSeats } from '../services/seatsService.js'
 const router = Router();
 
 router.get("/", async (req, res) => {
-  const show = Number(req.query.show);
+  const sessionId = Number(req.query.sessionId);
 
-  if(!Number.isInteger(show) || show <= 0) {
-    return res.status(400).json({error : "show must be a positive integer"})
+  if(!Number.isInteger(sessionId) || sessionId <= 0) {
+    return res.status(400).json({error : "sessionId must be a positive integer"})
   }
-    const seats = await getSeats(show);
+    const seats = await getSeats(sessionId);
     res.json(seats)
 });
 export default router;

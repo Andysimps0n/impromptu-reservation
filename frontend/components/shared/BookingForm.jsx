@@ -19,8 +19,16 @@ const validate = (field, value) => {
   return '';
 };
 
-/** Bank account line with a copy button. */
+/** Bank account line with a copy button. In the demo there is no account number to show or copy. */
 export function AccountBox({ onCopied }) {
+  if (!ACCOUNT_NUMBER)
+    return (
+      <div className={s.account}>
+        <div className={s.accountText}>
+          <span>데모에서는 계좌번호를 보여주지 않아요</span>
+        </div>
+      </div>
+    );
   return (
     <div className={s.account}>
       <div className={s.accountText}>

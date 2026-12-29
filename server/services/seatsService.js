@@ -1,11 +1,11 @@
 import supabase from '../lib/supabase.js';
 
 
-export async function getSeats(session_id) {
+export async function getSeats(sessionId) {
   const { data , error } = await supabase
     .from('booking_seats')
     .select('seat, bookings(status)')
-    .eq('session_id', session_id)
+    .eq('session_id', sessionId)
     .eq('active', true)
 
   if (error) throw error;

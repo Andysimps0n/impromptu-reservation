@@ -46,13 +46,13 @@ export function EventDetail() {
 
   // In this layout one session picker drives seats, orders and check-in together.
   const pickSession = id => {
-    d.selectShow(id);
-    d.selectCheckinShow(id);
+    d.selectSession(id);
+    d.selectCheckinSession(id);
   };
   const sessionPicker = event.sessions.length > 1 && (
     <SegmentedControl
       label="회차"
-      value={d.showId}
+      value={d.sessionId}
       onChange={pickSession}
       options={event.sessions.map(x => ({ value: x.id, label: `${x.sortOrder}공`, sub: overviewWhen(x) }))}
     />
@@ -194,13 +194,13 @@ export function EventDetail() {
             {event.sessions.length > 1 && (
               <SegmentedControl
                 label="회차"
-                value={d.checkinShowId}
+                value={d.checkinSessionId}
                 onChange={pickSession}
                 options={event.sessions.map(x => ({ value: x.id, label: `${x.sortOrder}공`, sub: overviewWhen(x) }))}
               />
             )}
             <CheckinPanel
-              sessionLabel={`${event.sessions.find(x => x.id === d.checkinShowId)?.sortOrder}공`}
+              sessionLabel={`${event.sessions.find(x => x.id === d.checkinSessionId)?.sortOrder}공`}
               onCheckIn={d.checkIn}
             />
           </section>

@@ -80,29 +80,29 @@ export function useAdminShell() {
   return { auth, nickname, events, error, setError, busy, toast, notify, loadEvents, run, login, logout };
 }
 
-const pickShow = (event, id) => (event?.sessions.some(s => s.id === id) ? id : event?.sessions[0]?.id || '');
+const pickSession = (event, id) => (event?.sessions.some(s => s.id === id) ? id : event?.sessions[0]?.id || '');
 
 /** Everything on an event's detail screen: bookings page, seat states, entry stats, actions. */
 export function useEventDetail(eventId) {
   const admin = useAdmin();
   const { events, loadEvents, run, notify } = admin;
   const event = events.find(e => e.id === eventId) || null;
-  const [pickedShow, setPickedShow] = useState('');
-  const [pickedCheckinShow, setPickedCheckinShow] = useState('');
+  const [pickedSession, setPickedSession] = useState('');
+  const [pickedCheckinSession, setPickedCheckinSession] = useState('');
   const [bookings, setBookings] = useState(null);
   const [checkin, setCheckin] = useState(null);
   const [cursor, setCursor] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [tick, setTick] = useState(0);
-  const showId = pickShow(event, pickedShow);
-  const checkinShowId = pickShow(event, pickedCheckinShow) || showId;
-  const pageCursor = cursor?.showId === showId ? cursor : null;
+  const sessionId = pickSession(event, pickedSession);
+  const checkinSessionId = pickSession(event, pickedCheckinSession) || sessionId;
+  const pageCursor = cursor?.sessionId === sessionId ? cursor : null;
 
   // Fetch bookings + entry stats whenever the session, page or tick changes.
   useEffect(() => {
-    if (!showId) return undefined;
+    if (!sessionId) return undefined;
     let cancelled = false;
-    Promise.all([api.listBookings({ showId, cursor: pageCursor }), api.checkinSummary(checkinShowId), loadEvents()])
+    Promise.all([api.listBookings({ sessionId, cursor: pageCursor }), api.checkinSummary(checkinSessionId), loadEvents()])
       .then(([data, entry]) => {
         if (cancelled) return;
         setBookings(data);
@@ -113,7 +113,7 @@ export function useEventDetail(eventId) {
     return () => {
       cancelled = true;
     };
-  }, [showId, checkinShowId, pageCursor, tick, loadEvents, notify]);
+  }, [sessionId, checkinSessionId, pageCursor, tick, loadEvents, notify]);
 
   // Poll every 12 seconds so staff see new bookings and check-ins.
   useEffect(() => {
@@ -132,27 +132,27 @@ export function useEventDetail(eventId) {
 
   return {
     event,
-    showId,
-    checkinShowId,
+    sessionId,
+    checkinSessionId,
     bookings,
     checkin,
     bookingOpen,
     hasCursor: Boolean(cursor),
     refreshing,
-    selectShow: id => {
-      setPickedShow(id);
+    selectSession: id => {
+      setPickedSession(id);
       setCursor(null);
       setBookings(null);
     },
-    selectCheckinShow: id => {
-      setPickedCheckinShow(id);
+    selectCheckinSession: id => {
+      setPickedCheckinSession(id);
       setCheckin(null);
     },
     reload: () => {
       setRefreshing(true);
       refresh();
     },
-    page: older => setCursor(older && bookings?.nextCursor ? { showId, ...bookings.nextCursor } : null),
+    page: older => setCursor(older && bookings?.nextCursor ? { sessionId, ...bookings.nextCursor } : null),
     toggleBooking: () =>
       runAndRefresh(
         () => api.setBookingOpen(eventId, !bookingOpen),
@@ -166,7 +166,7 @@ export function useEventDetail(eventId) {
         'retry-sms': '문자를 다시 보냈어요',
       }[action]),
     checkIn: async input => {
-      const result = await api.checkIn(input, checkinShowId);
+      const result = await api.checkIn(input, checkinSessionId);
       refresh();
       return result.ticket;
     },

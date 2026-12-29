@@ -1,6 +1,6 @@
 // Seed data + persistence for the mock API. Delete this file once the Express API exists.
 
-const STORAGE_KEY = 'impromptu-mock-db-v1';
+const STORAGE_KEY = 'impromptu-mock-db-v2';
 
 // Deterministic PRNG so the seed looks the same on every machine.
 function rng(seed) {
@@ -81,11 +81,11 @@ function seed() {
 
   const bookings = [];
   const tickets = [];
-  const add = (showId, overrides) => {
+  const add = (sessionId, overrides) => {
     const booking = {
       id: randomId(rand),
       code: randomCode(rand),
-      showId,
+      sessionId,
       name: '',
       phone: '',
       payer: '',
@@ -106,7 +106,7 @@ function seed() {
         tickets.push({
           id: `TK-${randomToken(rand, 10)}`,
           bookingId: booking.id,
-          showId,
+          sessionId,
           seat,
           status: booking.status === 'paid' ? 'valid' : 'void',
           checkedInAt: null,
@@ -122,9 +122,9 @@ function seed() {
 
   const statuses = ['paid', 'paid', 'paid', 'paid', 'paid', 'pending', 'pending', 'expired', 'cancelled', 'refund_pending', 'refunded'];
   const counts = { 1: 68, 2: 18, 3: 12 };
-  for (const showId of ['1', '2', '3']) {
-    const taken = new Set(bookings.filter(b => b.showId === showId).flatMap(b => b.seats));
-    for (let n = 0; n < counts[showId]; n += 1) {
+  for (const sessionId of ['1', '2', '3']) {
+    const taken = new Set(bookings.filter(b => b.sessionId === sessionId).flatMap(b => b.seats));
+    for (let n = 0; n < counts[sessionId]; n += 1) {
       const status = statuses[Math.floor(rand() * statuses.length)];
       const size = 1 + Math.floor(rand() * 3);
       const row = ROWS[Math.floor(rand() * ROWS.length)];
@@ -135,7 +135,7 @@ function seed() {
       if (['paid', 'pending'].includes(status)) seats.forEach(s => taken.add(s));
       const name = SURNAMES[Math.floor(rand() * SURNAMES.length)] + GIVEN[Math.floor(rand() * GIVEN.length)];
       const minutesAgo = status === 'pending' ? 1 + Math.floor(rand() * 25) : 60 + Math.floor(rand() * 60 * 24 * 20);
-      add(showId, {
+      add(sessionId, {
         name,
         phone: `010-${1000 + Math.floor(rand() * 9000)}-${1000 + Math.floor(rand() * 9000)}`,
         payer: rand() < 0.2 ? SURNAMES[Math.floor(rand() * SURNAMES.length)] + GIVEN[Math.floor(rand() * GIVEN.length)] : '',
@@ -148,7 +148,7 @@ function seed() {
   }
   // A few check-ins on show 1 so the entry dashboard has something to show.
   tickets
-    .filter(t => t.showId === '1' && t.status === 'valid')
+    .filter(t => t.sessionId === '1' && t.status === 'valid')
     .slice(2, 14)
     .forEach((t, i) => {
       t.status = 'checked_in';

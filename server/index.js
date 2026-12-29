@@ -2,7 +2,6 @@ import "dotenv/config"; // 이걸 먼저 해야 함.
 import express from 'express';
 import cors from 'cors'
 import checkHealth from './routes/checkHealth.js'
-import rows from './routes/rows.js'
 import events from './routes/events.js'
 import seats from './routes/seats.js'
 
@@ -18,7 +17,6 @@ app.use(cors({
 }));
 
 app.use("/health", checkHealth);
-app.use("/rows", rows);
 app.use("/api/event", events)
 app.use("/api/seats", seats)
 

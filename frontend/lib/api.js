@@ -39,27 +39,27 @@ const publishedEvent = db => db.events.find(e => e.status === 'published') || nu
 
 function eventView(db, event) {
   const sessions = sessionsOf(db, event.id).map(s => {
-    const active = db.bookings.filter(b => b.showId === s.id && ACTIVE.includes(b.status));
+    const active = db.bookings.filter(b => b.sessionId === s.id && ACTIVE.includes(b.status));
     return {
       ...s,
       occupiedSeats: active.filter(b => b.status === 'paid').reduce((n, b) => n + b.seats.length, 0),
       pendingSeats: active.filter(b => b.status === 'pending').reduce((n, b) => n + b.seats.length, 0),
     };
   });
-  const showIds = sessions.map(s => s.id);
+  const sessionIds = sessions.map(s => s.id);
 
 
   return {
     ...event,
     sessions,
-    bookingCount: db.bookings.filter(b => showIds.includes(b.showId)).length,
+    bookingCount: db.bookings.filter(b => sessionIds.includes(b.sessionId)).length,
   };
 }
 
-function takenSeats(db, showId) {
+function takenSeats(db, sessionId) {
   const seats = {};
   for (const b of db.bookings)
-    if (b.showId === showId && ACTIVE.includes(b.status))
+    if (b.sessionId === sessionId && ACTIVE.includes(b.status))
       for (const seat of b.seats) seats[seat] = b.status === 'paid' ? 'sold' : 'held';
   for (let i = 1; i <= seatCount(STAFF_ROW); i += 1) seats[`${STAFF_ROW}${String(i).padStart(2, '0')}`] = 'reserved';
   return seats;
@@ -94,12 +94,12 @@ export async function getEvent() {
 }
 
 /**
- * GET /api/seats?show=:id → { B01: 'sold' | 'held' } (taken seats only; {} when none).
+ * GET /api/seats?sessionId=:id → { B01: 'sold' | 'held' } (taken seats only; {} when none).
  * The server doesn't send the staff row or bookingOpen: the staff row is added here
  * (the layout is known in lib/seats.js) and bookingOpen comes from getEvent().
  */
-export async function getSeats(showId) {
-  const res = await fetch(`${API_URL}/api/seats?show=${encodeURIComponent(showId)}`);
+export async function getSeats(sessionId) {
+  const res = await fetch(`${API_URL}/api/seats?sessionId=${encodeURIComponent(sessionId)}`);
   if (!res.ok) throw new Error(`서버가 ${res.status} 응답을 보냈어요`);
   const taken = await res.json();
   const seats = { ...taken };
@@ -107,12 +107,12 @@ export async function getSeats(showId) {
   return { seats };
 }
 
-/** POST /api/bookings → { id, code, showId, seats, amount, status } */
-export async function createBooking({ showId, seats, name, phone, payer }) {
+/** POST /api/bookings → { id, code, sessionId, seats, amount, status } */
+export async function createBooking({ sessionId, seats, name, phone, payer }) {
   await wait();
   const db = getDb();
   expireHolds(db);
-  const session = db.sessions.find(s => s.id === showId) || fail('회차 정보를 찾지 못했어요. 회차를 다시 골라주세요.');
+  const session = db.sessions.find(s => s.id === sessionId) || fail('회차 정보를 찾지 못했어요. 회차를 다시 골라주세요.');
   const event = db.events.find(e => e.id === session.eventId);
   if (!event?.bookingOpen || event.status !== 'published') fail('지금은 예매 접수 기간이 아니에요.');
   if (!seats?.length) fail('좌석을 골라주세요.');
@@ -122,11 +122,11 @@ export async function createBooking({ showId, seats, name, phone, payer }) {
   if (!name?.trim() || !payer?.trim()) fail('이름을 입력해 주세요.');
   const digits = phoneDigits(phone);
   if (digits.length < 10 || digits.length > 11) fail('연락처 숫자를 10~11자리로 입력해 주세요.');
-  const taken = takenSeats(db, showId);
+  const taken = takenSeats(db, sessionId);
   const clash = seats.filter(s => taken[s]);
   if (clash.length) fail(`${clash.join(', ')} 좌석은 방금 다른 분이 예매했어요. 다른 좌석을 골라주세요.`);
   const held = db.bookings
-    .filter(b => b.showId === showId && ACTIVE.includes(b.status) && phoneDigits(b.phone) === digits)
+    .filter(b => b.sessionId === sessionId && ACTIVE.includes(b.status) && phoneDigits(b.phone) === digits)
     .reduce((n, b) => n + b.seats.length, 0);
   if (held + seats.length > MAX_SELECTED_SEATS)
     fail(`같은 연락처로는 회차마다 ${MAX_SELECTED_SEATS}석까지 예매할 수 있어요. 지금 ${held}석이 예약되어 있어요.`);
@@ -134,7 +134,7 @@ export async function createBooking({ showId, seats, name, phone, payer }) {
   const booking = {
     id: randomId(),
     code: randomCode(),
-    showId,
+    sessionId,
     name: name.trim(),
     phone,
     payer: payer.trim(),
@@ -151,7 +151,7 @@ export async function createBooking({ showId, seats, name, phone, payer }) {
 }
 
 function bookingDetail(db, booking) {
-  const session = db.sessions.find(s => s.id === booking.showId);
+  const session = db.sessions.find(s => s.id === booking.sessionId);
   return {
     id: booking.id,
     code: booking.code,
@@ -188,7 +188,7 @@ export async function getTicketByToken(token) {
   const booking = db.bookings.find(b => b.ticketToken === token);
   if (!booking) fail('티켓을 찾지 못했어요. 링크를 다시 확인해 주세요.');
   if (booking.status !== 'paid') fail('취소되거나 환불된 예약이라 티켓을 쓸 수 없어요.');
-  const session = db.sessions.find(s => s.id === booking.showId);
+  const session = db.sessions.find(s => s.id === booking.sessionId);
   const event = db.events.find(e => e.id === session?.eventId);
   return clone({
     eventTitle: event?.title,
@@ -314,10 +314,10 @@ export async function deleteEvent(id, confirmation) {
   requireAdmin(db);
   const event = db.events.find(e => e.id === id) || fail('공연을 찾지 못했어요.');
   if (confirmation !== event.title) fail('공연 제목이 일치하지 않아요.');
-  const showIds = sessionsOf(db, id).map(s => s.id);
-  const bookingIds = db.bookings.filter(b => showIds.includes(b.showId)).map(b => b.id);
+  const sessionIds = sessionsOf(db, id).map(s => s.id);
+  const bookingIds = db.bookings.filter(b => sessionIds.includes(b.sessionId)).map(b => b.id);
   db.tickets = db.tickets.filter(t => !bookingIds.includes(t.bookingId));
-  db.bookings = db.bookings.filter(b => !showIds.includes(b.showId));
+  db.bookings = db.bookings.filter(b => !sessionIds.includes(b.sessionId));
   db.sessions = db.sessions.filter(s => s.eventId !== id);
   db.events = db.events.filter(e => e.id !== id);
   saveDb();
@@ -334,19 +334,19 @@ export async function setBookingOpen(eventId, open) {
   saveDb();
 }
 
-/** GET /api/admin/bookings?show=:id&limit=50&before=… */
-export async function listBookings({ showId, cursor = null, limit = 50 }) {
+/** GET /api/admin/bookings?sessionId=:id&limit=50&before=… */
+export async function listBookings({ sessionId, cursor = null, limit = 50 }) {
   await wait();
   const db = getDb();
   requireAdmin(db);
   expireHolds(db);
   const all = db.bookings
-    .filter(b => b.showId === showId)
+    .filter(b => b.sessionId === sessionId)
     .sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
   const start = cursor ? all.findIndex(b => b.id === cursor.id) + 1 : 0;
   const page = all.slice(start, start + limit);
   const withTickets = b => ({ ...b, tickets: ticketsOf(db, b.id) });
-  const session = db.sessions.find(s => s.id === showId);
+  const session = db.sessions.find(s => s.id === sessionId);
   const event = db.events.find(e => e.id === session?.eventId);
   return clone({
     bookings: page.map(withTickets),
@@ -368,7 +368,7 @@ export async function bookingAction(id, action) {
     booking.ticketToken = randomToken();
     booking.notificationStatus = 'accepted';
     for (const seat of booking.seats)
-      db.tickets.push({ id: `TK-${randomToken(Math.random, 10)}`, bookingId: id, showId: booking.showId, seat, status: 'valid', checkedInAt: null });
+      db.tickets.push({ id: `TK-${randomToken(Math.random, 10)}`, bookingId: id, sessionId: booking.sessionId, seat, status: 'valid', checkedInAt: null });
   } else if (action === 'cancel') {
     if (!ACTIVE.includes(booking.status)) fail('이미 정리된 예약이에요.');
     booking.status = booking.status === 'paid' ? 'refund_pending' : 'cancelled';
@@ -382,12 +382,12 @@ export async function bookingAction(id, action) {
   saveDb();
 }
 
-/** GET /api/admin/checkin-summary?show=:id */
-export async function checkinSummary(showId) {
+/** GET /api/admin/checkin-summary?sessionId=:id */
+export async function checkinSummary(sessionId) {
   await wait();
   const db = getDb();
   requireAdmin(db);
-  const tickets = db.tickets.filter(t => t.showId === showId && t.status !== 'void');
+  const tickets = db.tickets.filter(t => t.sessionId === sessionId && t.status !== 'void');
   const rows = [...new Set(tickets.map(t => t.seat[0]))].sort().map(row => {
     const inRow = tickets.filter(t => t.seat[0] === row);
     return { row, total: inRow.length, checkedIn: inRow.filter(t => t.status === 'checked_in').length };
@@ -401,7 +401,7 @@ export async function checkinSummary(showId) {
 }
 
 /** POST /api/admin/tickets/check-in { ticketId } or { code, seat } */
-export async function checkIn(input, showId) {
+export async function checkIn(input, sessionId) {
   await wait();
   const db = getDb();
   requireAdmin(db);
@@ -415,7 +415,7 @@ export async function checkIn(input, showId) {
     ticket = db.tickets.find(t => t.id === raw);
   }
   if (!ticket) fail('티켓을 찾지 못했어요. 코드를 다시 확인해 주세요.');
-  if (ticket.showId !== showId) fail('다른 회차의 티켓이에요. 회차를 확인해 주세요.');
+  if (ticket.sessionId !== sessionId) fail('다른 회차의 티켓이에요. 회차를 확인해 주세요.');
   if (ticket.status === 'void') fail('취소되거나 환불된 예약의 티켓이에요.');
   if (ticket.status === 'checked_in') fail(`${ticket.seat} 좌석은 이미 입장했어요.`);
   ticket.status = 'checked_in';
