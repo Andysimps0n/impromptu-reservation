@@ -12,6 +12,7 @@ function toEventDto(row) {
     venue: row.venue,
     status: row.status,
     ticketPrice: row.price,
+    runningMinutes: row.running_minutes,
     bookingOpen: row.booking_open,
     sessions: row.event_sessions.map(s => ({
       id: s.id,

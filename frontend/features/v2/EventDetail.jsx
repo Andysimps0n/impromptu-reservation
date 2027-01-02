@@ -94,6 +94,7 @@ export function EventDetail() {
               <ListRow title="장소" right={event.venue} />
               <ListRow title="상태" right={<Badge tone={event.status === 'published' ? 'blue' : 'grey'}>{EVENT_STATUS_LABEL[event.status]}</Badge>} />
               <ListRow title="가격" right={<span className="num">{won(event.ticketPrice)}</span>} />
+              <ListRow title="러닝타임" right={`${event.runningMinutes}분`} />
               <ListRow title="전체 예약" right={`${event.bookingCount}건`} />
             </div>
           </section>
@@ -253,7 +254,7 @@ export function EventDetail() {
       {tab === 'settings' && (
         <section className={s.section}>
           <div className={s.rows}>
-            {event.status !== 'archived' && <ListRow title="공연 정보 수정" sub="제목, 장소, 가격, 회차 일정" onClick={() => openEditor(event)} arrow />}
+            {event.status !== 'archived' && <ListRow title="공연 정보 수정" sub="제목, 장소, 가격, 러닝타임, 회차 일정" onClick={() => openEditor(event)} arrow />}
             {event.status === 'draft' && <ListRow title="게시하기" sub="게시된 공연은 한 번에 하나만 둘 수 있어요" onClick={() => act('publish', '공연을 게시했어요')} arrow />}
             <ListRow title="복제하기" sub="설정과 일정만 새 초안으로 복사해요" onClick={() => act('duplicate', '공연 초안을 복제했어요')} arrow />
             {['published', 'cancelled'].includes(event.status) && (

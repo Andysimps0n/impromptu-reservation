@@ -38,6 +38,7 @@ export default function HomePage() {
           <div className={s.rows}>
             <ListRow title="장소" right={event.venue} />
             <ListRow title="가격" right={<span className="num">1석 {won(event.ticketPrice)}</span>} />
+            <ListRow title="러닝타임" right={`${event.runningMinutes}분`} />
             {event.sessions.map(session => (
               <ListRow
                 key={session.id}

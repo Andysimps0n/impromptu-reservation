@@ -19,6 +19,8 @@ const fail = message => {
 };
 const clone = value => JSON.parse(JSON.stringify(value));
 const ACTIVE = ['pending', 'paid'];
+// For events saved before running time existed (old mock data, or a server without the column).
+const DEFAULT_RUNNING_MINUTES = 90;
 
 // Pending holds expire lazily on read, like the original server.
 function expireHolds(db) {
@@ -51,6 +53,7 @@ function eventView(db, event) {
 
   return {
     ...event,
+    runningMinutes: event.runningMinutes ?? DEFAULT_RUNNING_MINUTES,
     sessions,
     bookingCount: db.bookings.filter(b => sessionIds.includes(b.sessionId)).length,
   };
@@ -85,6 +88,7 @@ export async function getEvent() {
   return {
     ...event,
     id: String(event.id),
+    runningMinutes: event.runningMinutes ?? DEFAULT_RUNNING_MINUTES,
     sessions: event.sessions.map(session => ({
       ...session,
       id: String(session.id),
@@ -242,6 +246,10 @@ export async function listEvents() {
   );
 }
 
+// Same range as the CHECK on events.running_minutes.
+const checkRunningMinutes = value =>
+  (Number.isInteger(value) && value >= 1 && value <= 600) || fail('러닝타임은 1분부터 600분까지 입력할 수 있어요.');
+
 function writeSessions(db, eventId, sessions) {
   db.sessions = db.sessions.filter(s => s.eventId !== eventId);
   sessions.forEach((s, i) =>
@@ -263,6 +271,7 @@ export async function createEvent(payload) {
   requireAdmin(db);
   const id = `event-${randomToken(Math.random, 8).toLowerCase()}`;
   const { sessions, ...fields } = payload;
+  checkRunningMinutes(fields.runningMinutes);
   db.events.push({ ...fields, id, status: 'draft', bookingOpen: false, createdAt: Date.now() });
   writeSessions(db, id, sessions);
   saveDb();
@@ -276,6 +285,7 @@ export async function updateEvent(id, payload) {
   const event = db.events.find(e => e.id === id) || fail('공연을 찾지 못했어요.');
   const view = eventView(db, event);
   const { sessions, ...fields } = payload;
+  checkRunningMinutes(fields.runningMinutes);
   if (view.bookingCount > 0) {
     if (fields.ticketPrice !== event.ticketPrice) fail('예약이 있어 가격은 바꿀 수 없어요.');
     if (sessions.length !== view.sessions.length) fail('예약이 있어 회차 수는 바꿀 수 없어요.');

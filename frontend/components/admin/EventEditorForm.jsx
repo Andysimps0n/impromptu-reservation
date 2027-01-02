@@ -6,7 +6,7 @@ import { PlusIcon } from '@/components/ui/icons';
 import { dateLabel, timeLabel } from '@/lib/format';
 import s from './admin.module.css';
 
-const EMPTY = { title: '', subtitle: '', description: '', venue: '', ticketPrice: 6500, sessions: [{ startsAt: '' }] };
+const EMPTY = { title: '', subtitle: '', description: '', venue: '', ticketPrice: 6500, runningMinutes: 90, sessions: [{ startsAt: '' }] };
 const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
 const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
 
@@ -31,6 +31,7 @@ export function EventEditorForm({ event, onSave }) {
     description: initial.description,
     venue: initial.venue,
     ticketPrice: initial.ticketPrice,
+    runningMinutes: initial.runningMinutes,
   });
   const [sessions, setSessions] = useState(initial.sessions.map(x => toFields(x.startsAt)));
   const [busy, setBusy] = useState(false);
@@ -44,6 +45,7 @@ export function EventEditorForm({ event, onSave }) {
     await onSave({
       ...fields,
       ticketPrice: Number(fields.ticketPrice),
+      runningMinutes: Number(fields.runningMinutes),
       sessions: sessions.map(x => {
         const time = toTime(x);
         return { startsAt: `${x.date}T${time}:00+09:00`, dateLabel: dateLabel(x.date), timeLabel: timeLabel(time) };
@@ -67,6 +69,16 @@ export function EventEditorForm({ event, onSave }) {
         readOnly={locked}
         help={locked ? '예약이 있어 가격은 바꿀 수 없어요.' : '1석 가격이에요.'}
         onChange={set('ticketPrice')}
+      />
+      <TextField
+        label="러닝타임 (분)"
+        type="number"
+        min="1"
+        max="600"
+        required
+        inputMode="numeric"
+        value={fields.runningMinutes}
+        onChange={set('runningMinutes')}
       />
 
       <h3 className={s.sectionTitle}>회차 일정</h3>
